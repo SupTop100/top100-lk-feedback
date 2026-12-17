@@ -81,3 +81,5 @@ textarea:focus,input.other:focus{border-color:var(--blue);background:#fff}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (max-width:380px){.nps{grid-template-columns:repeat(6,1fr);gap:6px}.nps button{height:42px}}
 .vid{margin-top:12px;background:#FDE7DF;border-radius:14px;padding:9px 13px;font-size:14px;line-height:1.35}
+.again{flex:1;background:var(--soft)}
+textarea[data-t="lk_bad"]{min-height:130px}

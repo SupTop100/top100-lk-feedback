@@ -113,9 +113,9 @@
     return `${header(PILL)}
     <div class="card done">
       <h1>Спасибо!</h1>
-      <p class="lead">Отзыв у нас. Каждый день выкладываем в канал новое видео про кабинет — после следующего можно рассказать ещё.</p>
+      <p class="lead">Отзыв у нас. Новые видео про кабинет будут выходить в канале — после следующего можно рассказать ещё.</p>
       <div class="cta">${chatNote}</div>
-      <div class="nav"><button class="back" data-again="1">Оставить ещё отзыв</button></div>
+      <div class="nav"><button class="back again" data-again="1">Оставить ещё отзыв</button></div>
       <div style="margin-top:8px">${back}</div>
     </div>
     <p class="note">Отзыв анонимный: мы не знаем, кто отвечал. Сохраняем только ответы — без контактов и IP.</p>`;
