@@ -7,8 +7,11 @@
   const QS = new URLSearchParams(location.search);
   const PREVIEW = QS.has('preview');
   const SRC = ['channel', 'team'].includes(QS.get('src')) ? QS.get('src') : 'direct';
-  const VID = /^[a-z0-9-]{1,24}$/.test(QS.get('v') || '') ? QS.get('v') : '';
   const VIDEOS = CFG.videos || {};
+  // ?v=<метка> — к какому видео отзыв; без метки (или с неизвестной) — последнее видео из config.js
+  const VKEYS = Object.keys(VIDEOS);
+  const VRAW = QS.get('v') || '';
+  const VID = /^[a-z0-9-]{1,24}$/.test(VRAW) && VIDEOS[VRAW] ? VRAW : (VKEYS[VKEYS.length - 1] || '');
   const KEY = 'top100_survey_' + S.id;
   const N = S.blocks.length;
   const COLORS = { blue: '#7691E6', orange: '#F4794F', green: '#33A16E', beige: '#B09777' };
