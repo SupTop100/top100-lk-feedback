@@ -249,7 +249,10 @@
     if (!k) return;
     if (e.target.value.trim()) st.a[k] = e.target.value; else delete st.a[k];
     const box = e.target.closest('.q');
-    if (box && e.target.value.trim() && miss.delete(box.dataset.qid)) box.classList.remove('miss');
+    if (box && e.target.value.trim() && miss.delete(box.dataset.qid)) {
+      box.classList.remove('miss');
+      if (!miss.size) { err = ''; const m = app.querySelector('.err'); if (m) m.remove(); }
+    }
     save();
   });
 
