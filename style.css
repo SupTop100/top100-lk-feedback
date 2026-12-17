@@ -83,3 +83,8 @@ textarea:focus,input.other:focus{border-color:var(--blue);background:#fff}
 .vid{margin-top:12px;background:#FDE7DF;border-radius:14px;padding:9px 13px;font-size:14px;line-height:1.35}
 .again{flex:1;background:var(--soft)}
 textarea[data-t="lk_bad"]{min-height:130px}
+.q.miss .qt::after{content:" · нужен ответ";color:var(--orange);font-weight:500;font-size:13px}
+.q.miss textarea{border-color:color-mix(in srgb,var(--orange) 55%,transparent)}
+.vlink{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:var(--ink);background:var(--soft);border-radius:999px;padding:8px 13px;text-decoration:none}
+.vhint{margin-top:8px;font-size:13px;color:var(--mute);line-height:1.4}
+.bnote{margin-top:14px;background:var(--soft);border-radius:14px;padding:11px 14px;font-size:13px;color:var(--mute);line-height:1.45}

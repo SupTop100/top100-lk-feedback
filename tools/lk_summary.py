@@ -25,8 +25,10 @@ def load_questions():
 
 def load_videos():
     s = open(os.path.join(HERE, "config.js"), encoding="utf-8").read()
-    m = re.search(r"videos:\s*\{(.*?)\}", s, re.S)
-    return dict(re.findall(r"['\"]?([a-z0-9-]+)['\"]?\s*:\s*'([^']*)'", m.group(1))) if m else {}
+    m = re.search(r"videos:\s*\{(.*)\}\s*\};", s, re.S)
+    if not m:
+        return {}
+    return dict(re.findall(r"['\"]?([a-z0-9-]+)['\"]?\s*:\s*\{\s*title:\s*'([^']*)'", m.group(1)))
 
 
 def fetch(survey):

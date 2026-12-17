@@ -1,6 +1,6 @@
 // Отзыв экспертов о новом личном кабинете TOP100 (Лиза 17.12.2026). Вопросы — questions.js, настройки — config.js.
 // Движок — от опроса 24.12 (KR3_опрос), отличия: отзыв можно оставить несколько раз (после каждого видео),
-// метка видео из ссылки (?v=tour) уходит вместе с ответами. Анонимно: не спрашиваем имя и контакты,
+// метка видео из ссылки (?v=tour) уходит вместе с ответами, на все вопросы ответ обязателен (Лиза 17.12). Анонимно: не спрашиваем имя и контакты,
 // наружу уходят только ответы, источник (?src=channel / team), метка видео и номер отзыва с этого устройства.
 (function () {
   const S = window.SURVEY, CFG = window.SURVEY_CONFIG || {};
@@ -25,6 +25,7 @@
   if (!PREVIEW) { try { st = JSON.parse(ls.get('_draft')) || st; } catch (e) {} }
   const sentCount = () => +(ls.get('_n') || 0);
   let view = 'start', err = '', sending = false;
+  const miss = new Set();   // вопросы без ответа, подсвечиваем после «Далее» / «Отправить»
   const save = () => ls.set('_draft', JSON.stringify(st));
 
   // Счётчик открытий и отправок (тот же, что у игры): только событие и источник
@@ -46,6 +47,9 @@
     (PREVIEW ? '<div class="preview"><b>Предпросмотр.</b> Ответы не сохраняются и не уходят на сервер: можно спокойно прокликать.</div>' : '');
   const PILL = 'Отзыв · анонимно';
   const chatNote = 'Если что-то не работает прямо сейчас, напишите нам в чат — поможем сразу. Форма анонимная, ответить по ней лично мы не сможем.';
+  const NQ = S.blocks.reduce((k, b) => k + b.q.length, 0);
+  const nq = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'вопрос' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'вопроса' : 'вопросов');
+  const video = () => { const v = VIDEOS[VID]; return v ? (typeof v === 'string' ? { title: v, url: '' } : v) : null; };
   const closeText = () => {
     if (!CFG.closeAt) return '';
     const d = new Date(CFG.closeAt);
@@ -56,17 +60,18 @@
   // ── экраны ────────────────────────────────────────────────────────────────
   function start() {
     const cont = st.step >= 0, n = sentCount();
-    const vid = VIDEOS[VID] ? `<div class="vid">Отзыв к видео: <b>${esc(VIDEOS[VID])}</b></div>` : '';
+    const vid = video() ? `<div class="vid">Отзыв к видео: <b>${esc(video().title)}</b></div>` : '';
     const again = n && !cont ? '<p class="small"><b>Вы уже оставляли отзыв — спасибо!</b> Можно рассказать ещё: например, после нового видео.</p>' : '';
     return `${header(PILL)}
     <div class="card start">
       <h1>${esc(S.title)}</h1>
       <p class="lead">${esc(S.lead)}</p>
       ${vid}
-      <div class="meta"><span>${N === 1 ? '1 экран' : N + ' коротких экрана'}</span><span>анонимно</span>${CFG.closeAt ? `<span>${closeText()}</span>` : ''}</div>
+      <div class="meta"><span>${nq(NQ)}</span><span>анонимно</span>${CFG.closeAt ? `<span>${closeText()}</span>` : ''}</div>
       <div class="blocks">${S.blocks.map(b => `<div><i style="background:${COLORS[b.color]}"></i>${esc(b.title)}</div>`).join('')}</div>
       ${again}
-      <p class="small">Можно отвечать не на всё: пропущенный вопрос — тоже нормально. ${chatNote}</p>
+      ${S.about ? `<p class="small">${esc(S.about)}</p>` : ''}
+      <p class="small">Что-то не работает прямо сейчас? Напишите нам в чат — поможем сразу.</p>
       <div class="nav"><button class="next" data-go="${cont ? st.step : 0}">${cont ? 'Продолжить' : 'Начать'}</button></div>
     </div>`;
   }
@@ -93,7 +98,12 @@
     else if (q.type === 'single') body = opts(q, v, false);
     else if (q.type === 'multi') body = opts(q, v, true);
     else if (q.type === 'text') body = `<textarea data-t="${q.id}" maxlength="1500" placeholder="${esc(q.placeholder || '')}">${esc(v || '')}</textarea>`;
-    return `<div class="q"><div class="qt">${esc(q.text)}${q.hint ? `<span class="qh">${esc(q.hint)}</span>` : ''}</div>${body}</div>`;
+    if (q.video && video()) {
+      const v = video();
+      body += v.url ? `<a class="vlink" href="${esc(v.url)}" target="_blank" rel="noopener">▶ Смотреть видео «${esc(v.title)}»</a>`
+        : `<p class="vhint">Видео «${esc(v.title)}» — в посте канала, над ссылкой на эту форму.</p>`;
+    }
+    return `<div class="q${miss.has(q.id) ? ' miss' : ''}" data-qid="${q.id}"><div class="qt">${esc(q.text)}${q.hint ? `<span class="qh">${esc(q.hint)}</span>` : ''}</div>${body}</div>`;
   }
   function block(i) {
     const b = S.blocks[i], last = i === N - 1;
@@ -102,6 +112,7 @@
     <div class="card c-${b.color}">
       <div class="bh"><h1><span class="dot"></span>${esc(b.title)}</h1><span>${i + 1} из ${N}</span></div>
       ${b.q.map(question).join('')}
+      ${b.note ? `<div class="bnote">${b.note}</div>` : ''}
       ${err ? `<div class="err">${err}</div>` : ''}
       <div class="nav"><button class="back" data-go="${i - 1}">Назад</button>
       <button class="next" ${last ? 'data-send="1"' : `data-go="${i + 1}"`} ${sending ? 'disabled' : ''}>${last ? (sending ? 'Отправляем…' : 'Отправить') : 'Далее'}</button></div>
@@ -132,8 +143,28 @@
     else if (view === 'start') app.innerHTML = start();
     else app.innerHTML = block(st.step);
   }
+  // Ответ есть: число или «не смотрели», вариант, непустой текст (у «своего варианта» — и его текст)
+  function answered(q) {
+    const v = st.a[q.id];
+    if (q.type === 'text') return typeof v === 'string' && !!v.trim();
+    if (q.type === 'multi') return Array.isArray(v) && v.length > 0 && (!v.includes(q.other) || !!(st.a[q.id + '_other'] || '').trim());
+    if (q.type === 'single' && v === q.other) return !!(st.a[q.id + '_other'] || '').trim();
+    return v !== undefined && v !== null && v !== '';
+  }
+  // Все ли ответы на экране i; если нет — подсветить пропущенные и прокрутить к первому
+  function check(i) {
+    miss.clear();
+    S.blocks[i].q.forEach(q => { if (!answered(q)) miss.add(q.id); });
+    if (!miss.size) { err = ''; return true; }
+    err = miss.size === 1 ? 'Остался один вопрос — ответьте, пожалуйста, и можно дальше.' : 'Ответьте, пожалуйста, на все вопросы на этом экране.';
+    render();
+    const el = app.querySelector('.q.miss');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
+  }
   function go(i) {
-    err = '';
+    if (view === 'block' && i > st.step && !check(st.step)) return;
+    err = ''; miss.clear();
     if (i < 0) { view = 'start'; } else { view = 'block'; st.step = i; save(); }
     render(); window.scrollTo(0, 0);
   }
@@ -151,6 +182,8 @@
       st.a[id] = st.a[id] === val ? undefined : val;
       if (st.a[id] === undefined) delete st.a[id];
     }
+    if (answered(q)) miss.delete(id);
+    if (!miss.size) err = '';
     save();
     const y = window.scrollY; render(); window.scrollTo(0, y);
   }
@@ -164,8 +197,11 @@
     return a;
   }
   async function send() {
+    for (let i = 0; i < N; i++) {
+      if (i !== st.step && S.blocks[i].q.some(q => !answered(q))) { go(i); check(i); return; }
+    }
+    if (!check(st.step)) return;
     const a = payload();
-    if (!Object.keys(a).length) { err = 'Ответьте хотя бы на один вопрос — и можно отправлять.'; render(); return; }
     if (PREVIEW) { view = 'done'; render(); confetti(); window.scrollTo(0, 0); return; }
     if (!CFG.answerUrl) { err = 'Форма пока не принимает ответы. Загляните чуть позже — ответы сохранены на этом устройстве.'; render(); return; }
     // Служебные поля: после какого видео (метка из ссылки) и который это отзыв с устройства (0 — первый)
@@ -185,7 +221,7 @@
     track('finish'); if (firstTime('_finish_u')) track('finish_u');
     view = 'done'; render(); confetti(); window.scrollTo(0, 0);
   }
-  function again() { st = fresh(); ls.del('_draft'); err = ''; go(0); }
+  function again() { st = fresh(); ls.del('_draft'); err = ''; miss.clear(); view = 'start'; go(0); }
   function confetti() {
     const box = document.getElementById('confetti'), cols = Object.values(COLORS);
     for (let i = 0; i < 46; i++) {
@@ -212,6 +248,8 @@
     const k = e.target.dataset.t;
     if (!k) return;
     if (e.target.value.trim()) st.a[k] = e.target.value; else delete st.a[k];
+    const box = e.target.closest('.q');
+    if (box && e.target.value.trim() && miss.delete(box.dataset.qid)) box.classList.remove('miss');
     save();
   });
 
