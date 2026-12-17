@@ -101,7 +101,7 @@
     if (q.video && video()) {
       const v = video();
       body += v.url ? `<a class="vlink" href="${esc(v.url)}" target="_blank" rel="noopener">▶ Смотреть видео «${esc(v.title)}»</a>`
-        : `<p class="vhint">Видео «${esc(v.title)}» — в посте канала, над ссылкой на эту форму.</p>`;
+        : `<p class="vhint">Видео «${esc(v.title)}» — в канале «TOP100 для экспертов».</p>`;
     }
     return `<div class="q${miss.has(q.id) ? ' miss' : ''}" data-qid="${q.id}"><div class="qt">${esc(q.text)}${q.hint ? `<span class="qh">${esc(q.hint)}</span>` : ''}</div>${body}</div>`;
   }
