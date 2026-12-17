@@ -65,12 +65,11 @@
     return `${header(PILL)}
     <div class="card start">
       <h1>${esc(S.title)}</h1>
-      <p class="lead">${esc(S.lead)}</p>
+      <p class="lead">${esc(S.lead)}${S.about ? ' ' + esc(S.about) : ''}</p>
       ${vid}
       <div class="meta"><span>${nq(NQ)}</span><span>анонимно</span>${CFG.closeAt ? `<span>${closeText()}</span>` : ''}</div>
       <div class="blocks">${S.blocks.map(b => `<div><i style="background:${COLORS[b.color]}"></i>${esc(b.title)}</div>`).join('')}</div>
       ${again}
-      ${S.about ? `<p class="small">${esc(S.about)}</p>` : ''}
       <p class="small">Что-то не работает прямо сейчас? Напишите нам в чат — поможем сразу.</p>
       <div class="nav"><button class="next" data-go="${cont ? st.step : 0}">${cont ? 'Продолжить' : 'Начать'}</button></div>
     </div>`;
